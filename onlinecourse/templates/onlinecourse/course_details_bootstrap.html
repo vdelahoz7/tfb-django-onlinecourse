@@ -7,6 +7,7 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.16.0/umd/popper.min.js"></script>
     <script src="https://maxcdn.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
     <meta charset="UTF-8">
+    <title>{{ course.name }}</title>
 </head>
 
 <body>
@@ -50,7 +51,35 @@
                     </div>
                 {% endfor %}
             </div>
-            <!-- Course detail template changes go here -->
+
+            <!-- Exam: only for enrolled learners -->
+            {% if is_enrolled and course.question_set.exists %}
+            <button class="btn btn-primary btn-block mt-3" type="button"
+                    data-toggle="collapse" data-target="#exam"
+                    aria-expanded="false" aria-controls="exam">Start Exam</button>
+            <div id="exam" class="collapse">
+                <form id="questionform" action="{% url 'onlinecourse:submit' course.id %}" method="post">
+                    {% csrf_token %}
+                    {% for question in course.question_set.all %}
+                    <div class="card mt-1">
+                        <div class="card-header">
+                            <h5>{{ question.content }} <small class="text-muted">({{ question.grade }} points)</small></h5>
+                        </div>
+                        <div class="card-body">
+                            {% for choice in question.choice_set.all %}
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input"
+                                       id="choice_{{ choice.id }}" name="choice_{{ choice.id }}" value="{{ choice.id }}">
+                                <label class="form-check-label" for="choice_{{ choice.id }}">{{ choice.content }}</label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                    <input class="btn btn-success btn-block my-3" type="submit" value="Submit">
+                </form>
+            </div>
+            {% endif %}
     </div>
 </body>
 </html>
